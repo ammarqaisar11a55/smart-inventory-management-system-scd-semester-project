@@ -49,6 +49,14 @@ def get_category_breakdown(db: Session = Depends(get_db)):
     return analytics_service.category_breakdown(db)
 
 
+@router.get("/daily-sales", response_model=list[schemas.DailySalesItem], summary="Units sold per day",
+            description="Units sold and revenue for each of the last `days` days (oldest first, days with no "
+                        "sales included as 0). Optional `category_id` limits it to one category.")
+def get_daily_sales(days: int = Query(30, ge=1, le=365), category_id: int | None = Query(None, gt=0),
+                    db: Session = Depends(get_db)):
+    return analytics_service.daily_sales(db, days, category_id)
+
+
 @reports_router.get("/stock", summary="Download stock report",
                     description="Full stock list with value and status. `format=csv` (default) returns a "
                                 "downloadable file that opens in Excel.",

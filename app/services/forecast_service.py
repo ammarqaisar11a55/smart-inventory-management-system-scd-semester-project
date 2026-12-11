@@ -70,13 +70,15 @@ def forecast_window(today: date | None = None) -> tuple[date, list[date]]:
     return current, history
 
 
-def monthly_sales(db: Session, start: date, end: date) -> dict[tuple[int, str], int]:
+def monthly_sales(db: Session, start: date, end: date, product_id: int | None = None) -> dict[tuple[int, str], int]:
     """{(product_id, 'YYYY-MM'): units sold} for OUT movements in [start, end)."""
     M = models.StockMovement
     month_key = func.date_format(M.created_at, "%Y-%m")
-    rows = (db.query(M.product_id, month_key.label("month"), func.sum(M.quantity).label("units"))
-            .filter(M.movement_type == "OUT", M.created_at >= start, M.created_at < end)
-            .group_by(M.product_id, month_key).all())
+    query = (db.query(M.product_id, month_key.label("month"), func.sum(M.quantity).label("units"))
+             .filter(M.movement_type == "OUT", M.created_at >= start, M.created_at < end))
+    if product_id:
+        query = query.filter(M.product_id == product_id)
+    rows = query.group_by(M.product_id, month_key).all()
     return {(r.product_id, r.month): int(r.units) for r in rows}
 
 
@@ -98,11 +100,15 @@ def forecast_product(db: Session, product_id: int) -> dict:
     if not product:
         raise HTTPException(status.HTTP_404_NOT_FOUND, detail=f"Product {product_id} not found.")
     target, history = forecast_window()
-    sales = monthly_sales(db, history[-1], target)
+    # 12 complete months of this product's sales: 3 feed the model, all 12 feed the chart.
+    year_ago = shift_month(target, -12)
+    sales = monthly_sales(db, year_ago, target, product_id=product.id)
     features = build_features(product, sales, target, history)
+    months = [shift_month(target, -k).strftime("%Y-%m") for k in range(12, 0, -1)]
     return {"product_id": product.id, "sku": product.sku, "name": product.name,
             "forecast_month": target.strftime("%Y-%m"), "features": features,
-            "predicted_demand": predict_rows([features])[0], "model": "LinearRegression"}
+            "predicted_demand": predict_rows([features])[0], "model": "LinearRegression",
+            "history": [{"month": m, "units": sales.get((product.id, m), 0)} for m in months]}
 
 
 def reorder_suggestions(db: Session, only_needed: bool = False) -> list[dict]:

@@ -72,3 +72,11 @@ def test_summary_matches_manual_calculation(client):
     assert summary["total_stock_units"] == 60 + 15 + 150 + 30
     assert summary["total_stock_value"] == expected_value
     assert summary["low_stock_count"] == 2  # Sugar and Cola
+
+
+def test_daily_sales_has_one_row_per_day(client, auth_headers):
+    client.post("/stock/out", json={"product_id": 3, "quantity": 7}, headers=auth_headers)
+    rows = client.get("/analytics/daily-sales", params={"days": 7}).json()
+    assert len(rows) == 7
+    assert rows[-1]["units"] == 7  # today's sale is in the last row
+    assert rows[-1]["revenue"] == 7 * 90

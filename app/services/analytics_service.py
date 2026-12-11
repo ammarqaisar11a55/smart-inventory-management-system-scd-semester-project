@@ -93,6 +93,29 @@ def category_breakdown(db: Session) -> list[dict]:
              "total_units": int(r.units), "stock_value": round(float(r.value), 2)} for r in rows]
 
 
+def daily_sales(db: Session, days: int = 30, category_id: int | None = None) -> list[dict]:
+    """Units sold and revenue per day for the last `days` days (oldest first).
+
+    Days without any sale are included with 0, so a chart has no gaps.
+    """
+    start = (datetime.now() - timedelta(days=days - 1)).date()
+    day = func.date(M.created_at)
+    query = (db.query(day.label("day"), func.sum(M.quantity).label("units"),
+                      func.sum(M.quantity * P.sale_price).label("revenue"))
+             .join(P, P.id == M.product_id)
+             .filter(M.movement_type == "OUT", M.created_at >= start))
+    if category_id:
+        query = query.filter(P.category_id == category_id)
+    totals = {r.day: r for r in query.group_by(day).all()}
+    result = []
+    for offset in range(days):
+        current = start + timedelta(days=offset)
+        row = totals.get(current)
+        result.append({"date": current.isoformat(), "units": int(row.units) if row else 0,
+                       "revenue": round(float(row.revenue), 2) if row else 0.0})
+    return result
+
+
 def parse_month(month: str) -> tuple[datetime, datetime]:
     """Turn 'YYYY-MM' into [first day of month, first day of next month)."""
     try:

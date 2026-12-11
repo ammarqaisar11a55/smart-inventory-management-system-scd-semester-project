@@ -208,6 +208,12 @@ class CategoryBreakdownItem(BaseModel):
     stock_value: float
 
 
+class DailySalesItem(BaseModel):
+    date: str
+    units: int
+    revenue: float
+
+
 class MonthlySalesItem(BaseModel):
     product_id: int
     sku: str
@@ -239,6 +245,11 @@ class PredictResponse(BaseModel):
     model: str = "LinearRegression"
 
 
+class MonthlyUnits(BaseModel):
+    month: str
+    units: int
+
+
 class ForecastOut(BaseModel):
     product_id: int
     sku: str
@@ -247,6 +258,7 @@ class ForecastOut(BaseModel):
     features: dict[str, float]
     predicted_demand: int
     model: str = "LinearRegression"
+    history: list[MonthlyUnits] = Field(default=[], description="Units sold in each of the last 12 complete months")
 
 
 class ReorderSuggestion(BaseModel):
