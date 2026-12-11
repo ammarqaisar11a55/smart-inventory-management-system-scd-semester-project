@@ -1,0 +1,43 @@
+/*
+ * App.jsx - All routes of the app.
+ * Every page except /login is wrapped in <ProtectedRoute>, which sends
+ * users without a token back to the login page.
+ */
+import { Navigate, Route, Routes, useLocation } from 'react-router-dom';
+
+import Layout from './components/Layout.jsx';
+import { useAuth } from './context/AuthContext.jsx';
+import Categories from './pages/Categories.jsx';
+import Dashboard from './pages/Dashboard.jsx';
+import Login from './pages/Login.jsx';
+import Products from './pages/Products.jsx';
+import Reports from './pages/Reports.jsx';
+import Stock from './pages/Stock.jsx';
+import Suppliers from './pages/Suppliers.jsx';
+
+function ProtectedRoute({ children }) {
+  const { isAuthenticated } = useAuth();
+  const location = useLocation();
+  if (!isAuthenticated) {
+    // Remember where the user wanted to go, so login can send them back.
+    return <Navigate to="/login" replace state={{ from: location.pathname }} />;
+  }
+  return children;
+}
+
+export default function App() {
+  return (
+    <Routes>
+      <Route path="/login" element={<Login />} />
+      <Route element={<ProtectedRoute><Layout /></ProtectedRoute>}>
+        <Route path="/" element={<Dashboard />} />
+        <Route path="/products" element={<Products />} />
+        <Route path="/categories" element={<Categories />} />
+        <Route path="/suppliers" element={<Suppliers />} />
+        <Route path="/stock" element={<Stock />} />
+        <Route path="/reports" element={<Reports />} />
+      </Route>
+      <Route path="*" element={<Navigate to="/" replace />} />
+    </Routes>
+  );
+}
