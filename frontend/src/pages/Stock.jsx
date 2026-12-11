@@ -7,6 +7,7 @@
  */
 import { ArrowDownToLine, ArrowUpFromLine, TriangleAlert } from 'lucide-react';
 import { useMemo, useState } from 'react';
+import { useSearchParams } from 'react-router-dom';
 
 import client, { errorMessage } from '../api/client.js';
 import { notifyInventoryChanged } from '../components/AlertBadge.jsx';
@@ -29,8 +30,10 @@ const TYPE_OPTIONS = [
 
 function MovementForm({ products, onDone }) {
   const toast = useToast();
-  const [type, setType] = useState('IN');
-  const [productId, setProductId] = useState('');
+  // The dashboard's reorder watch links here as /stock?product=3&type=IN.
+  const [searchParams] = useSearchParams();
+  const [type, setType] = useState(searchParams.get('type') === 'OUT' ? 'OUT' : 'IN');
+  const [productId, setProductId] = useState(searchParams.get('product') || '');
   const [quantity, setQuantity] = useState('');
   const [note, setNote] = useState('');
   const [error, setError] = useState('');

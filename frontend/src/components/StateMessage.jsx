@@ -7,7 +7,7 @@ import { CircleAlert, Inbox, RotateCw } from 'lucide-react';
 export function EmptyState({ title = 'Nothing here yet', message, action }) {
   return (
     <div className="state">
-      <Inbox size={28} aria-hidden="true" />
+      <span className="state-icon"><Inbox size={18} aria-hidden="true" /></span>
       <p className="state-title">{title}</p>
       {message && <p className="small">{message}</p>}
       {action}
@@ -18,7 +18,7 @@ export function EmptyState({ title = 'Nothing here yet', message, action }) {
 export function ErrorState({ message, onRetry }) {
   return (
     <div className="state" data-tone="error" role="alert">
-      <CircleAlert size={28} aria-hidden="true" />
+      <span className="state-icon"><CircleAlert size={18} aria-hidden="true" /></span>
       <p className="state-title">Could not load this data</p>
       <p className="small">{message}</p>
       {onRetry && (

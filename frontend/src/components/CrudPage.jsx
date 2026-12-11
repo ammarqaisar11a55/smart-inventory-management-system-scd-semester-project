@@ -22,6 +22,7 @@ import Field from './Field.jsx';
 import Modal from './Modal.jsx';
 import { useToast } from './Toast.jsx';
 import useFetch from '../hooks/useFetch.js';
+import { notifyInventoryChanged } from '../hooks/useUnreadAlerts.js';
 
 function EntityForm({ fields, initial, noun, resource, onSaved, onCancel }) {
   const toast = useToast();
@@ -47,6 +48,7 @@ function EntityForm({ fields, initial, noun, resource, onSaved, onCancel }) {
       if (isEdit) await client.put(`${resource}/${initial.id}`, body);
       else await client.post(resource, body);
       toast.success(`${body.name} was ${isEdit ? 'updated' : 'added'}.`);
+      notifyInventoryChanged();
       onSaved();
     } catch (err) {
       setErrors(fieldErrors(err));
@@ -76,7 +78,7 @@ function EntityForm({ fields, initial, noun, resource, onSaved, onCancel }) {
   );
 }
 
-export default function CrudPage({ title, intro, resource, noun, fields, columns }) {
+export default function CrudPage({ title, intro, resource, noun, fields, columns, children }) {
   usePageTitle(title);
   const toast = useToast();
   const list = useFetch(() => client.get(resource), [resource]);
@@ -90,6 +92,7 @@ export default function CrudPage({ title, intro, resource, noun, fields, columns
       await client.delete(`${resource}/${deleting.id}`);
       toast.success(`${deleting.name} was deleted.`);
       list.reload();
+      notifyInventoryChanged();
     } catch (err) {
       // e.g. 400 "Cannot delete 'Grocery': it still has 5 product(s)."
       toast.error(errorMessage(err), 'Not deleted');
@@ -125,6 +128,8 @@ export default function CrudPage({ title, intro, resource, noun, fields, columns
         </div>
         <Button onClick={() => setEditing({})}><Plus size={18} aria-hidden="true" />Add {noun}</Button>
       </div>
+
+      {children}
 
       <DataTable caption={title} columns={allColumns} rows={list.data} loading={list.loading}
         error={list.error} onRetry={list.reload} emptyTitle={`No ${noun} records yet`}

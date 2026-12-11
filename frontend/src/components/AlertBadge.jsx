@@ -1,36 +1,22 @@
 /*
  * components/AlertBadge.jsx - Bell icon with the number of unread low-stock
- * alerts. Re-checks every 60 seconds and whenever stock changes
- * (pages fire the "inventory:changed" event after a write).
+ * alerts (shown in the phone header; on desktop the count sits on the
+ * Dashboard item in the sidebar).
  */
 import { Bell } from 'lucide-react';
-import { useCallback, useEffect, useState } from 'react';
 import { Link } from 'react-router-dom';
 
-import client from '../api/client.js';
+import useUnreadAlerts from '../hooks/useUnreadAlerts.js';
 
-export const INVENTORY_CHANGED = 'inventory:changed';
-export const notifyInventoryChanged = () => window.dispatchEvent(new Event(INVENTORY_CHANGED));
+export { notifyInventoryChanged } from '../hooks/useUnreadAlerts.js';
 
 export default function AlertBadge() {
-  const [count, setCount] = useState(0);
-
-  const refresh = useCallback(() => {
-    client.get('/alerts').then((res) => setCount(res.data.length)).catch(() => {});
-  }, []);
-
-  useEffect(() => {
-    refresh();
-    const timer = setInterval(refresh, 60000);
-    window.addEventListener(INVENTORY_CHANGED, refresh);
-    return () => { clearInterval(timer); window.removeEventListener(INVENTORY_CHANGED, refresh); };
-  }, [refresh]);
-
+  const count = useUnreadAlerts();
   const label = count === 1 ? '1 unread low-stock alert' : `${count} unread low-stock alerts`;
   return (
     <Link to="/#alerts" className="btn btn-ghost btn-icon icon-with-badge" aria-label={label} title={label}>
-      <Bell size={20} aria-hidden="true" />
-      {count > 0 && <span className="count-badge" aria-hidden="true">{count > 99 ? '99+' : count}</span>}
+      <Bell size={18} aria-hidden="true" />
+      {count > 0 && <span className="count-badge alert" aria-hidden="true">{count > 99 ? '99+' : count}</span>}
     </Link>
   );
 }

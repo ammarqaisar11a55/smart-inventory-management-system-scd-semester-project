@@ -138,7 +138,15 @@ export default function Products() {
   usePageTitle('Products');
   const toast = useToast();
   const [searchParams] = useSearchParams();
-  const [filters, setFilters] = useState({ ...EMPTY_FILTERS, low_stock: searchParams.get('low_stock') === 'true' });
+  // Links from the dashboard and sidebar can pre-set filters (?low_stock=true, ?category_id=2).
+  const [filters, setFilters] = useState({
+    ...EMPTY_FILTERS,
+    low_stock: searchParams.get('low_stock') === 'true',
+    category_id: searchParams.get('category_id') || '',
+  });
+  useEffect(() => {
+    setFilters((f) => ({ ...f, category_id: searchParams.get('category_id') || f.category_id }));
+  }, [searchParams]);
   const [debouncedQ, setDebouncedQ] = useState('');
   const [editing, setEditing] = useState(null); // null = closed, {} = new, product = edit
   const [deleting, setDeleting] = useState(null);

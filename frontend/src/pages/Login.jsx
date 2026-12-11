@@ -42,14 +42,14 @@ export default function Login() {
     <div className="login-page">
       <aside className="login-aside">
         <div className="brand">
-          <span className="brand-mark"><Boxes size={22} aria-hidden="true" /></span>
+          <span className="brand-mark"><Boxes size={16} aria-hidden="true" /></span>
           <span className="brand-name">Smart Inventory</span>
         </div>
         <p className="statement">Know what to reorder before the shelf is empty.</p>
         <ul>
-          <li><Bell size={18} aria-hidden="true" />Low-stock alerts the moment a product runs short</li>
-          <li><ChartColumn size={18} aria-hidden="true" />Stock value, best sellers and slow movers at a glance</li>
-          <li><LineChart size={18} aria-hidden="true" />Next month&apos;s demand forecast for every product</li>
+          <li><span className="tile"><Bell size={16} aria-hidden="true" /></span>Low-stock alerts the moment a product runs short</li>
+          <li><span className="tile"><ChartColumn size={16} aria-hidden="true" /></span>Stock value, best sellers and slow movers at a glance</li>
+          <li><span className="tile"><LineChart size={16} aria-hidden="true" /></span>Next month&apos;s demand forecast for every product</li>
         </ul>
       </aside>
       <main className="login-main">

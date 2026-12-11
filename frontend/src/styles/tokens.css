@@ -307,3 +307,280 @@
   --shadow-2xl: 0px 20px 25px -5px rgba(0, 0, 0, 0.1), 0px 8px 10px -6px rgba(0, 0, 0, 0.1);
   --shadow-focus-ring: 0px 0px 0px 2px #ffffff, 0px 0px 0px 4px #3b82f6;
 }
+
+/* =====================================================================
+ * THEME LAYER: neutral palette adopted from the "Money" dashboard
+ * component (shadcn-style neutrals, near-black primary, soft category
+ * tints in teal / orange / sky / violet / amber / rose).
+ *
+ * These override the kit's default (blue) semantic and component colours
+ * above, so every page re-themes from this one block. Values that carry
+ * text or control boundaries were nudged darker where the original
+ * neutral did not reach WCAG 2.2 contrast (4.5:1 text, 3:1 controls).
+ * ===================================================================== */
+:root {
+  /* surfaces */
+  --color-surface-page: #ffffff;
+  --color-surface-card: #ffffff;
+  --color-surface-raised: #ffffff;
+  --color-surface-sunken: #fafafa;
+  --color-surface-muted: #f5f5f5;
+  --color-surface-overlay: #0a0a0a;
+  --color-surface-disabled: #f5f5f5;
+
+  /* text */
+  --color-text-primary: #0a0a0a;
+  --color-text-secondary: #6b6b6b;
+  --color-text-tertiary: #a3a3a3;
+  --color-text-disabled: #a3a3a3;
+  --color-text-link: #0a0a0a;
+  --color-text-link-hover: #404040;
+  --color-text-on-action: #fafafa;
+
+  /* borders and focus */
+  --color-border-default: #e5e5e5;
+  --color-border-strong: #8f8f8f;
+  --color-border-focus: #737373;
+  --color-border-error: #dc2626;
+  --color-interactive-focus-ring: #737373;
+  --color-interactive-hover-overlay: #f5f5f5;
+  --color-interactive-active-overlay: #e5e5e5;
+  --color-interactive-selected-bg: #f5f5f5;
+  --color-interactive-selected-border: #d4d4d4;
+
+  /* actions */
+  --color-action-primary: #171717;
+  --color-action-primary-hover: #2e2e2e;
+  --color-action-primary-active: #0a0a0a;
+  --color-action-secondary: #f5f5f5;
+  --color-action-secondary-hover: #e5e5e5;
+  --color-action-destructive: #dc2626;
+  --color-action-destructive-hover: #b91c1c;
+
+  --color-button-primary-bg: #171717;
+  --color-button-primary-bg-hover: #2e2e2e;
+  --color-button-primary-bg-active: #0a0a0a;
+  --color-button-primary-text: #fafafa;
+  --color-button-secondary-bg: #ffffff;
+  --color-button-secondary-bg-hover: #f5f5f5;
+  --color-button-secondary-text: #0a0a0a;
+  --color-button-ghost-text: #0a0a0a;
+  --color-button-ghost-bg-hover: #f5f5f5;
+  --color-button-destructive-bg: #dc2626;
+  --color-button-destructive-bg-hover: #b91c1c;
+  --color-button-destructive-text: #ffffff;
+  --color-button-disabled-bg: #f5f5f5;
+  --color-button-disabled-text: #a3a3a3;
+
+  /* inputs */
+  --color-input-bg: #ffffff;
+  --color-input-bg-disabled: #f5f5f5;
+  --color-input-text: #0a0a0a;
+  --color-input-placeholder: #737373;
+  --color-input-border: #8f8f8f;
+  --color-input-border-hover: #6b6b6b;
+  --color-input-border-focus: #404040;
+  --color-input-border-error: #dc2626;
+
+  /* cards */
+  --color-card-bg: #ffffff;
+  --color-card-border: #e5e5e5;
+
+  /* badges */
+  --color-badge-neutral-bg: #f5f5f5;
+  --color-badge-neutral-text: #404040;
+  --color-badge-primary-bg: #171717;
+  --color-badge-primary-text: #fafafa;
+  --color-badge-success-bg: #ecfdf5;
+  --color-badge-success-text: #047857;
+  --color-badge-warning-bg: #fffbeb;
+  --color-badge-warning-text: #b45309;
+  --color-badge-error-bg: #fef2f2;
+  --color-badge-error-text: #b91c1c;
+
+  /* feedback */
+  --color-feedback-success-bg: #ecfdf5;
+  --color-feedback-success-border: #a7f3d0;
+  --color-feedback-success-text: #047857;
+  --color-feedback-success-icon: #059669;
+  --color-feedback-warning-bg: #fffbeb;
+  --color-feedback-warning-border: #fde68a;
+  --color-feedback-warning-text: #92400e;
+  --color-feedback-warning-icon: #d97706;
+  --color-feedback-error-bg: #fef2f2;
+  --color-feedback-error-border: #fecaca;
+  --color-feedback-error-text: #b91c1c;
+  --color-feedback-error-icon: #dc2626;
+  --color-feedback-info-bg: #f0f9ff;
+  --color-feedback-info-border: #bae6fd;
+  --color-feedback-info-text: #0369a1;
+  --color-feedback-info-icon: #0284c7;
+
+  /* charts: the component's category hues */
+  --color-chart-1: #14b8a6;
+  --color-chart-2: #f97316;
+  --color-chart-3: #0ea5e9;
+  --color-chart-4: #8b5cf6;
+  --color-chart-5: #f59e0b;
+  --color-chart-6: #f43f5e;
+  --color-chart-7: #737373;
+  --color-chart-8: #10b981;
+  --color-chart-line: #0a0a0a;
+  --color-chart-axis-label: #6b6b6b;
+  --color-chart-axis-line: #e5e5e5;
+  --color-chart-axis-tick: #e5e5e5;
+  --color-chart-grid: #f0f0f0;
+
+  /* category tiles (12% tint + readable 700 text) */
+  --color-tile-1-bg: rgba(20, 184, 166, 0.12);  --color-tile-1-text: #0f766e;
+  --color-tile-2-bg: rgba(249, 115, 22, 0.12);  --color-tile-2-text: #c2410c;
+  --color-tile-3-bg: rgba(14, 165, 233, 0.12);  --color-tile-3-text: #0369a1;
+  --color-tile-4-bg: rgba(139, 92, 246, 0.12);  --color-tile-4-text: #6d28d9;
+  --color-tile-5-bg: rgba(245, 158, 11, 0.14);  --color-tile-5-text: #b45309;
+  --color-tile-6-bg: rgba(244, 63, 94, 0.12);   --color-tile-6-text: #be123c;
+
+  --shadow-card: 0px 1px 2px 0px rgba(10, 10, 10, 0.05);
+
+  /* status text used by stock rows */
+  --color-text-success: #047857;
+  --color-text-warning: #b45309;
+  --color-text-danger: #b91c1c;
+
+}
+
+/* Shape, type and focus ring are the same in both themes. The selector lists
+ * the dark theme too, because the kit's generated dark block above re-declares
+ * these and would otherwise win in dark mode (that is what turned the focus
+ * ring blue). The ring colour itself still comes from each theme. */
+:root,
+:root[data-theme="dark"] {
+  /* shape: rounded-2xl cards, rounded-lg controls */
+  --radius-card: 16px;
+  --radius-modal: 16px;
+  --radius-dropdown: 12px;
+  --radius-button: 8px;
+  --radius-input: 8px;
+  --radius-badge: 9999px;
+  --radius-tile: 12px;
+  --shadow-focus-ring: 0px 0px 0px 2px var(--color-surface-page), 0px 0px 0px 4px var(--color-interactive-focus-ring);
+  --font-sans: "Inter Variable", Inter, system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+  --font-heading: var(--font-sans);
+}
+
+:root[data-theme="dark"] {
+  --color-surface-page: #0a0a0a;
+  --color-surface-card: #171717;
+  --color-surface-raised: #1f1f1f;
+  --color-surface-sunken: #111111;
+  --color-surface-muted: #262626;
+  --color-surface-overlay: #000000;
+  --color-surface-disabled: #262626;
+
+  --color-text-primary: #fafafa;
+  --color-text-secondary: #a3a3a3;
+  --color-text-tertiary: #737373;
+  --color-text-disabled: #737373;
+  --color-text-link: #fafafa;
+  --color-text-link-hover: #d4d4d4;
+  --color-text-on-action: #171717;
+
+  --color-border-default: #2a2a2a;
+  --color-border-strong: #737373;
+  --color-border-focus: #a3a3a3;
+  --color-border-error: #f87171;
+  --color-interactive-focus-ring: #a3a3a3;
+  --color-interactive-hover-overlay: #262626;
+  --color-interactive-active-overlay: #2e2e2e;
+  --color-interactive-selected-bg: #262626;
+  --color-interactive-selected-border: #404040;
+
+  --color-action-primary: #fafafa;
+  --color-action-primary-hover: #e5e5e5;
+  --color-action-primary-active: #d4d4d4;
+  --color-action-secondary: #262626;
+  --color-action-secondary-hover: #2e2e2e;
+  --color-action-destructive: #f87171;
+  --color-action-destructive-hover: #ef4444;
+
+  --color-button-primary-bg: #fafafa;
+  --color-button-primary-bg-hover: #e5e5e5;
+  --color-button-primary-bg-active: #d4d4d4;
+  --color-button-primary-text: #171717;
+  --color-button-secondary-bg: #171717;
+  --color-button-secondary-bg-hover: #262626;
+  --color-button-secondary-text: #fafafa;
+  --color-button-ghost-text: #fafafa;
+  --color-button-ghost-bg-hover: #262626;
+  --color-button-destructive-bg: #dc2626;
+  --color-button-destructive-bg-hover: #b91c1c;
+  --color-button-destructive-text: #ffffff;
+  --color-button-disabled-bg: #262626;
+  --color-button-disabled-text: #737373;
+
+  --color-input-bg: #111111;
+  --color-input-bg-disabled: #262626;
+  --color-input-text: #fafafa;
+  --color-input-placeholder: #8a8a8a;
+  --color-input-border: #737373;
+  --color-input-border-hover: #8f8f8f;
+  --color-input-border-focus: #d4d4d4;
+  --color-input-border-error: #f87171;
+
+  --color-card-bg: #171717;
+  --color-card-border: #2a2a2a;
+
+  --color-badge-neutral-bg: #262626;
+  --color-badge-neutral-text: #d4d4d4;
+  --color-badge-primary-bg: #fafafa;
+  --color-badge-primary-text: #171717;
+  --color-badge-success-bg: #0f2a20;
+  --color-badge-success-text: #6ee7b7;
+  --color-badge-warning-bg: #2d230f;
+  --color-badge-warning-text: #fcd34d;
+  --color-badge-error-bg: #2b1515;
+  --color-badge-error-text: #fca5a5;
+
+  --color-feedback-success-bg: #0f2a20;
+  --color-feedback-success-border: #1d5c43;
+  --color-feedback-success-text: #6ee7b7;
+  --color-feedback-success-icon: #34d399;
+  --color-feedback-warning-bg: #2d230f;
+  --color-feedback-warning-border: #5c4614;
+  --color-feedback-warning-text: #fcd34d;
+  --color-feedback-warning-icon: #fbbf24;
+  --color-feedback-error-bg: #2b1515;
+  --color-feedback-error-border: #5c2525;
+  --color-feedback-error-text: #fca5a5;
+  --color-feedback-error-icon: #f87171;
+  --color-feedback-info-bg: #0c2533;
+  --color-feedback-info-border: #1c4a63;
+  --color-feedback-info-text: #7dd3fc;
+  --color-feedback-info-icon: #38bdf8;
+
+  --color-chart-1: #2dd4bf;
+  --color-chart-2: #fb923c;
+  --color-chart-3: #38bdf8;
+  --color-chart-4: #a78bfa;
+  --color-chart-5: #fbbf24;
+  --color-chart-6: #fb7185;
+  --color-chart-7: #a3a3a3;
+  --color-chart-8: #34d399;
+  --color-chart-line: #fafafa;
+  --color-chart-axis-label: #a3a3a3;
+  --color-chart-axis-line: #2a2a2a;
+  --color-chart-axis-tick: #2a2a2a;
+  --color-chart-grid: #1f1f1f;
+
+  --color-tile-1-bg: rgba(45, 212, 191, 0.14);  --color-tile-1-text: #5eead4;
+  --color-tile-2-bg: rgba(251, 146, 60, 0.14);  --color-tile-2-text: #fdba74;
+  --color-tile-3-bg: rgba(56, 189, 248, 0.14);  --color-tile-3-text: #7dd3fc;
+  --color-tile-4-bg: rgba(167, 139, 250, 0.14); --color-tile-4-text: #c4b5fd;
+  --color-tile-5-bg: rgba(251, 191, 36, 0.14);  --color-tile-5-text: #fcd34d;
+  --color-tile-6-bg: rgba(251, 113, 133, 0.14); --color-tile-6-text: #fda4af;
+
+  --color-text-success: #6ee7b7;
+  --color-text-warning: #fcd34d;
+  --color-text-danger: #fca5a5;
+
+  --shadow-card: 0px 1px 2px 0px rgba(0, 0, 0, 0.3);
+}
