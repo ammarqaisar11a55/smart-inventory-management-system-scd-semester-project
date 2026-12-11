@@ -9,6 +9,7 @@ import Layout from './components/Layout.jsx';
 import { useAuth } from './context/AuthContext.jsx';
 import Categories from './pages/Categories.jsx';
 import Dashboard from './pages/Dashboard.jsx';
+import Landing from './pages/Landing.jsx';
 import Login from './pages/Login.jsx';
 import POS from './pages/POS.jsx';
 import Products from './pages/Products.jsx';
@@ -20,7 +21,9 @@ function ProtectedRoute({ children }) {
   const { isAuthenticated } = useAuth();
   const location = useLocation();
   if (!isAuthenticated) {
-    // Remember where the user wanted to go, so login can send them back.
+    // Visitors opening the site root see the landing page; any other page
+    // sends them to login and remembers where they wanted to go.
+    if (location.pathname === '/') return <Navigate to="/welcome" replace />;
     return <Navigate to="/login" replace state={{ from: location.pathname }} />;
   }
   return children;
@@ -29,6 +32,7 @@ function ProtectedRoute({ children }) {
 export default function App() {
   return (
     <Routes>
+      <Route path="/welcome" element={<Landing />} />
       <Route path="/login" element={<Login />} />
       <Route element={<ProtectedRoute><Layout /></ProtectedRoute>}>
         <Route path="/pos" element={<POS />} />

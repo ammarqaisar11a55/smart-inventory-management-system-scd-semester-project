@@ -4,7 +4,7 @@
  */
 import { Bell, Boxes, ChartColumn, LineChart, LogIn } from 'lucide-react';
 import { useState } from 'react';
-import { Navigate, useLocation, useNavigate } from 'react-router-dom';
+import { Link, Navigate, useLocation, useNavigate } from 'react-router-dom';
 
 import { errorMessage } from '../api/client.js';
 import Button from '../components/Button.jsx';
@@ -41,10 +41,10 @@ export default function Login() {
   return (
     <div className="login-page">
       <aside className="login-aside">
-        <div className="brand">
+        <Link to="/welcome" className="brand lp-brand" aria-label="Smart Inventory home">
           <span className="brand-mark"><Boxes size={16} aria-hidden="true" /></span>
           <span className="brand-name">Smart Inventory</span>
-        </div>
+        </Link>
         <p className="statement">Know what to reorder before the shelf is empty.</p>
         <ul>
           <li><span className="tile"><Bell size={16} aria-hidden="true" /></span>Low-stock alerts the moment a product runs short</li>
@@ -68,6 +68,7 @@ export default function Login() {
             Log in
           </Button>
           <p className="login-hint">Demo account: admin@inventory.com with password admin123</p>
+          <Link to="/welcome" className="small">Back to the home page</Link>
         </form>
       </main>
     </div>
