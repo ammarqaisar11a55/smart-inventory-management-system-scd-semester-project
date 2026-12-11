@@ -19,8 +19,9 @@ from app import models
 from app.services import alert_service
 
 
-def lock_product(db: Session, product_id: int) -> models.Product:
-    product = (db.query(models.Product).filter(models.Product.id == product_id)
+def lock_product(db: Session, shop_id: int, product_id: int) -> models.Product:
+    product = (db.query(models.Product)
+               .filter(models.Product.id == product_id, models.Product.shop_id == shop_id)
                .with_for_update().first())
     if not product:
         raise HTTPException(status.HTTP_404_NOT_FOUND, detail=f"Product {product_id} not found.")
@@ -30,7 +31,7 @@ def lock_product(db: Session, product_id: int) -> models.Product:
 def record_movement(db: Session, product_id: int, movement_type: str, quantity: int,
                     note: str | None, user: models.User):
     """Apply an IN or OUT movement. Returns (movement, product, alert_created)."""
-    product = lock_product(db, product_id)
+    product = lock_product(db, user.shop_id, product_id)
 
     if movement_type == "OUT":
         if quantity > product.quantity:
@@ -75,7 +76,8 @@ def checkout(db: Session, lines: list[tuple[int, int]], user: models.User, payme
         wanted[product_id] += quantity
 
     products = {p.id: p for p in (db.query(models.Product)
-                                  .filter(models.Product.id.in_(wanted))
+                                  .filter(models.Product.id.in_(wanted),
+                                          models.Product.shop_id == user.shop_id)
                                   .order_by(models.Product.id).with_for_update().all())}
     missing = sorted(set(wanted) - set(products))
     if missing:

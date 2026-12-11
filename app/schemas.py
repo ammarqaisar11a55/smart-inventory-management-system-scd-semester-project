@@ -19,9 +19,11 @@ class ORMModel(BaseModel):
 
 # ---------------------------------------------------------------- Auth / users
 class UserCreate(BaseModel):
+    """Sign-up: creates a new shop with this person as its owner."""
     name: str = Field(min_length=2, max_length=100, examples=["Ali Raza"])
-    email: EmailStr = Field(examples=["ali@inventory.com"])
-    password: str = Field(min_length=6, max_length=72, examples=["secret123"])
+    shop_name: str = Field(min_length=2, max_length=150, examples=["Raza General Store"])
+    email: EmailStr = Field(examples=["ali@razastore.pk"])
+    password: str = Field(min_length=8, max_length=72, examples=["secret123"])
 
 
 class UserOut(ORMModel):
@@ -29,6 +31,8 @@ class UserOut(ORMModel):
     name: str
     email: EmailStr
     role: str
+    shop_id: int
+    shop_name: str | None = None
     created_at: datetime | None = None
 
 
@@ -318,6 +322,14 @@ class MetricsOut(BaseModel):
     test_months: list[str]
     trained_at: str
     features: list[str]
+
+
+class DemoOverview(BaseModel):
+    """Read-only figures of the demo shop, shown on the public landing page."""
+    shop_name: str
+    summary: SummaryOut
+    low_stock: list[ProductOut]
+    recent_movements: list[StockMovementOut]
 
 
 class Message(BaseModel):

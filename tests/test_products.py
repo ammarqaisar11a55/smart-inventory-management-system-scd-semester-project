@@ -51,8 +51,9 @@ def test_unknown_category_returns_400(client, auth_headers):
     assert response.status_code == 400
 
 
-def test_write_requires_token(client):
-    assert client.post("/products", json=NEW_PRODUCT).status_code == 401
+def test_endpoints_require_token(anonymous):
+    assert anonymous.post("/products", json=NEW_PRODUCT).status_code == 401
+    assert anonymous.get("/products").status_code == 401
 
 
 def test_cannot_delete_category_with_products(client, auth_headers):

@@ -55,12 +55,15 @@ def list_movements(
     skip: int = Query(0, ge=0),
     limit: int = Query(200, ge=1, le=1000),
     db: Session = Depends(get_db),
+    user: models.User = Depends(get_current_user),
 ):
     if date_from and date_to and date_from > date_to:
         raise HTTPException(status.HTTP_400_BAD_REQUEST, detail="'from' date must be before 'to' date.")
-    query = db.query(models.StockMovement).options(
-        joinedload(models.StockMovement.product), joinedload(models.StockMovement.user)
-    )
+    # Movements belong to a shop through their product.
+    query = (db.query(models.StockMovement)
+             .join(models.Product, models.Product.id == models.StockMovement.product_id)
+             .filter(models.Product.shop_id == user.shop_id)
+             .options(joinedload(models.StockMovement.product), joinedload(models.StockMovement.user)))
     if product_id:
         query = query.filter(models.StockMovement.product_id == product_id)
     if movement_type:

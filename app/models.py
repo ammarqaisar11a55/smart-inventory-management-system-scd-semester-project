@@ -9,7 +9,7 @@ from datetime import datetime
 
 from sqlalchemy import (
     Boolean, CheckConstraint, DateTime, Enum, ForeignKey, Integer, Numeric,
-    String, Text, func,
+    String, Text, UniqueConstraint, func,
 )
 from sqlalchemy.orm import Mapped, mapped_column, relationship
 
@@ -24,10 +24,23 @@ class TimestampMixin:
     )
 
 
+class Shop(Base):
+    """One business using the system. Every inventory record belongs to a shop,
+    so each account that signs up manages its own, separate inventory."""
+    __tablename__ = "shops"
+
+    id: Mapped[int] = mapped_column(Integer, primary_key=True, autoincrement=True)
+    name: Mapped[str] = mapped_column(String(150), nullable=False)
+    created_at: Mapped[datetime] = mapped_column(DateTime, server_default=func.now())
+
+    users: Mapped[list["User"]] = relationship(back_populates="shop")
+
+
 class User(Base):
     __tablename__ = "users"
 
     id: Mapped[int] = mapped_column(Integer, primary_key=True, autoincrement=True)
+    shop_id: Mapped[int] = mapped_column(ForeignKey("shops.id"), nullable=False, index=True)
     name: Mapped[str] = mapped_column(String(100), nullable=False)
     email: Mapped[str] = mapped_column(String(150), unique=True, nullable=False)
     # We only ever store the bcrypt hash, never the plain password.
@@ -35,17 +48,26 @@ class User(Base):
     role: Mapped[str] = mapped_column(Enum("admin", "staff"), default="staff", server_default="staff")
     created_at: Mapped[datetime] = mapped_column(DateTime, server_default=func.now())
 
+    shop: Mapped[Shop] = relationship(back_populates="users")
     movements: Mapped[list["StockMovement"]] = relationship(back_populates="user")
+
+    @property
+    def shop_name(self) -> str | None:
+        return self.shop.name if self.shop else None
 
 
 class Category(TimestampMixin, Base):
     __tablename__ = "categories"
 
     id: Mapped[int] = mapped_column(Integer, primary_key=True, autoincrement=True)
-    name: Mapped[str] = mapped_column(String(100), unique=True, nullable=False)
+    shop_id: Mapped[int] = mapped_column(ForeignKey("shops.id"), nullable=False, index=True)
+    name: Mapped[str] = mapped_column(String(100), nullable=False)
     description: Mapped[str | None] = mapped_column(Text)
 
     products: Mapped[list["Product"]] = relationship(back_populates="category")
+
+    # A category name only has to be unique inside one shop.
+    __table_args__ = (UniqueConstraint("shop_id", "name", name="uq_categories_shop_name"),)
 
     @property
     def product_count(self) -> int:
@@ -56,6 +78,7 @@ class Supplier(TimestampMixin, Base):
     __tablename__ = "suppliers"
 
     id: Mapped[int] = mapped_column(Integer, primary_key=True, autoincrement=True)
+    shop_id: Mapped[int] = mapped_column(ForeignKey("shops.id"), nullable=False, index=True)
     name: Mapped[str] = mapped_column(String(150), nullable=False)
     contact_person: Mapped[str | None] = mapped_column(String(100))
     phone: Mapped[str | None] = mapped_column(String(30))
@@ -73,7 +96,8 @@ class Product(TimestampMixin, Base):
     __tablename__ = "products"
 
     id: Mapped[int] = mapped_column(Integer, primary_key=True, autoincrement=True)
-    sku: Mapped[str] = mapped_column(String(50), unique=True, nullable=False)
+    shop_id: Mapped[int] = mapped_column(ForeignKey("shops.id"), nullable=False, index=True)
+    sku: Mapped[str] = mapped_column(String(50), nullable=False)
     name: Mapped[str] = mapped_column(String(150), nullable=False)
     category_id: Mapped[int] = mapped_column(ForeignKey("categories.id"), nullable=False)
     supplier_id: Mapped[int] = mapped_column(ForeignKey("suppliers.id"), nullable=False)
@@ -94,6 +118,7 @@ class Product(TimestampMixin, Base):
 
     __table_args__ = (
         CheckConstraint("quantity >= 0", name="ck_products_quantity_non_negative"),
+        UniqueConstraint("shop_id", "sku", name="uq_products_shop_sku"),  # SKU unique per shop
     )
 
     # Convenience properties so API responses can show names, not just ids.

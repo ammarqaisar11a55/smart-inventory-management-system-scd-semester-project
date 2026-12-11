@@ -12,7 +12,6 @@ Rules:
        unread alert for that product is marked as read automatically,
        because the problem has been solved.
 """
-from sqlalchemy import func
 from sqlalchemy.orm import Session
 
 from app import models
@@ -50,17 +49,25 @@ def check_product_stock(db: Session, product: models.Product) -> bool:
     return False
 
 
-def scan_all_products(db: Session) -> int:
-    """Check every product (useful after importing data). Returns alerts created."""
-    created = sum(check_product_stock(db, p) for p in db.query(models.Product).all())
+def scan_all_products(db: Session, shop_id: int) -> int:
+    """Check every product of one shop (useful after importing data). Returns alerts created."""
+    products = db.query(models.Product).filter(models.Product.shop_id == shop_id).all()
+    created = sum(check_product_stock(db, p) for p in products)
     db.commit()
     return created
 
 
-def list_unread(db: Session) -> list[models.Alert]:
-    return (db.query(models.Alert).filter(models.Alert.is_read.is_(False))
+def shop_alerts(db: Session, shop_id: int):
+    """Alerts belong to a shop through their product."""
+    return (db.query(models.Alert)
+            .join(models.Product, models.Product.id == models.Alert.product_id)
+            .filter(models.Product.shop_id == shop_id))
+
+
+def list_unread(db: Session, shop_id: int) -> list[models.Alert]:
+    return (shop_alerts(db, shop_id).filter(models.Alert.is_read.is_(False))
             .order_by(models.Alert.created_at.desc(), models.Alert.id.desc()).all())
 
 
-def count_unread(db: Session) -> int:
-    return db.query(func.count(models.Alert.id)).filter(models.Alert.is_read.is_(False)).scalar() or 0
+def count_unread(db: Session, shop_id: int) -> int:
+    return shop_alerts(db, shop_id).filter(models.Alert.is_read.is_(False)).count()

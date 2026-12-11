@@ -17,11 +17,11 @@ from fastapi.exceptions import RequestValidationError
 from fastapi.middleware.cors import CORSMiddleware
 from fastapi.responses import JSONResponse
 
-from app.routers import alerts, analytics, auth, categories, ml, pos, products, stock, suppliers
+from app.routers import alerts, analytics, auth, categories, ml, pos, products, public, stock, suppliers
 from app.services import forecast_service
 
 TAGS = [
-    {"name": "Auth", "description": "Register, log in (get a JWT) and see the current user."},
+    {"name": "Auth", "description": "Sign up (creates your own shop), log in (get a JWT) and see the current user."},
     {"name": "Categories", "description": "CRUD for product categories."},
     {"name": "Suppliers", "description": "CRUD for suppliers."},
     {"name": "Products", "description": "CRUD for products plus combined search and filters."},
@@ -31,6 +31,7 @@ TAGS = [
     {"name": "Analytics", "description": "KPIs, top sellers, slow movers and category breakdown."},
     {"name": "Reports", "description": "Downloadable CSV stock report and monthly sales report."},
     {"name": "ML", "description": "AI demand forecasting (scikit-learn Linear Regression) and reorder suggestions."},
+    {"name": "Public", "description": "Read-only demo-shop figures for the landing page. No login needed."},
 ]
 
 
@@ -48,8 +49,9 @@ app = FastAPI(
     title="Smart Inventory Management System",
     description="FastAPI + MySQL backend for managing products, suppliers and stock, with low-stock "
                 "alerts, analytics, reports and AI demand forecasting.\n\n"
-                "**How to try protected endpoints:** click **Authorize**, enter "
-                "`admin@inventory.com` / `admin123`, then call any endpoint.",
+                "Every account belongs to a **shop** and only ever sees that shop's inventory. "
+                "**To try the endpoints:** click **Authorize**, enter the demo account "
+                "`admin@inventory.com` / `admin123` (or sign up with `POST /auth/register`), then call any endpoint.",
     version="1.0.0",
     openapi_tags=TAGS,
     lifespan=lifespan,
@@ -78,7 +80,7 @@ async def validation_error_handler(_request: Request, exc: RequestValidationErro
 
 
 for router in (auth.router, categories.router, suppliers.router, products.router, pos.router, stock.router,
-               alerts.router, analytics.router, analytics.reports_router, ml.router):
+               alerts.router, analytics.router, analytics.reports_router, ml.router, public.router):
     app.include_router(router)
 
 

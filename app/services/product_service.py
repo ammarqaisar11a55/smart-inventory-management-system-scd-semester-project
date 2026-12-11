@@ -22,6 +22,7 @@ SORT_COLUMNS = {
 
 def search_products(
     db: Session,
+    shop_id: int,
     q: str | None = None,
     category_id: int | None = None,
     supplier_id: int | None = None,
@@ -34,7 +35,7 @@ def search_products(
     """Return a SQLAlchemy query with every requested filter applied (AND-ed together)."""
     query = db.query(models.Product).options(
         joinedload(models.Product.category), joinedload(models.Product.supplier)
-    )
+    ).filter(models.Product.shop_id == shop_id)          # only this shop's products
 
     if q:
         # MySQL's default collation is case-insensitive, so LIKE ignores case.

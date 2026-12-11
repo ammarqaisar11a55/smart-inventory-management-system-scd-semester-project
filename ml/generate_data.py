@@ -35,6 +35,7 @@ sys.path.insert(0, str(ROOT))  # so "import app..." works when run as a script
 from app.database import SessionLocal  # noqa: E402
 
 CSV_PATH = ROOT / "ml" / "sales_history.csv"
+DEMO_SHOP_ID = 1   # history is generated for the demo shop only; other shops are never touched
 NOTE_SALE = "Generated sale (history)"
 NOTE_RESTOCK = "Generated supplier delivery (history)"
 RANDOM_SEED = 42
@@ -77,8 +78,9 @@ def date_range() -> list[date]:
 def load_products(session) -> pd.DataFrame:
     rows = session.execute(text(
         "SELECT p.id, p.sku, p.sale_price, c.name AS category "
-        "FROM products p JOIN categories c ON c.id = p.category_id ORDER BY p.id"
-    )).mappings().all()
+        "FROM products p JOIN categories c ON c.id = p.category_id "
+        "WHERE p.shop_id = :shop ORDER BY p.id"
+    ), {"shop": DEMO_SHOP_ID}).mappings().all()
     if not rows:
         sys.exit("No products found. Run sql/schema.sql and sql/seed.sql first.")
     return pd.DataFrame(rows)
@@ -102,8 +104,9 @@ def simulate_sales(products: pd.DataFrame, days: list[date]) -> pd.DataFrame:
 
 def insert_movements(session, sales: pd.DataFrame) -> tuple[int, int]:
     """Replace previously generated history with the new one."""
-    session.execute(text("DELETE FROM stock_movements WHERE note IN (:a, :b)"),
-                    {"a": NOTE_SALE, "b": NOTE_RESTOCK})
+    session.execute(text("DELETE m FROM stock_movements m JOIN products p ON p.id = m.product_id "
+                         "WHERE p.shop_id = :shop AND m.note IN (:a, :b)"),
+                    {"shop": DEMO_SHOP_ID, "a": NOTE_SALE, "b": NOTE_RESTOCK})
     rng = np.random.default_rng(RANDOM_SEED + 1)
 
     # OUT rows: one per product per day with sales, at a random shop-hours time.
@@ -119,7 +122,7 @@ def insert_movements(session, sales: pd.DataFrame) -> tuple[int, int]:
            for (pid, month), units in monthly.items() if units > 0]
 
     sql = text("INSERT INTO stock_movements (product_id, movement_type, quantity, note, user_id, created_at) "
-               "VALUES (:pid, :t, :q, :n, (SELECT id FROM users ORDER BY id LIMIT 1), :c)")
+               "VALUES (:pid, :t, :q, :n, (SELECT id FROM users WHERE shop_id = 1 ORDER BY id LIMIT 1), :c)")
     session.execute(sql, ins + outs)
     session.commit()
     return len(outs), len(ins)

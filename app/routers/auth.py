@@ -1,9 +1,9 @@
 """
 routers/auth.py - Authentication endpoints (register, login, current user).
 
-Why: every write endpoint in the system needs to know WHO is making the
-change. Login returns a JWT that the React app and Swagger UI send back on
-each request.
+Why: every endpoint needs to know WHO is calling, and therefore WHICH SHOP's
+inventory to use. Sign-up creates a new shop; login returns a JWT that the
+React app and Swagger UI send back on each request.
 """
 from fastapi import APIRouter, Depends, HTTPException, status
 from fastapi.security import OAuth2PasswordRequestForm
@@ -18,21 +18,26 @@ router = APIRouter(prefix="/auth", tags=["Auth"])
 
 @router.post(
     "/register",
-    response_model=schemas.UserOut,
+    response_model=schemas.Token,
     status_code=status.HTTP_201_CREATED,
-    summary="Register a new staff user",
-    description="Creates a user with the 'staff' role. The password is stored as a bcrypt hash.",
+    summary="Sign up: create a shop and its owner account",
+    description="Creates a new, empty shop and an owner account for it, then logs the owner in (returns a JWT). "
+                "Every shop's inventory is completely separate. The password is stored as a bcrypt hash.",
     responses={409: {"model": schemas.Message, "description": "Email already registered"}},
 )
 def register(data: schemas.UserCreate, db: Session = Depends(get_db)):
     email = data.email.lower()
     if db.query(models.User).filter(models.User.email == email).first():
-        raise HTTPException(status.HTTP_409_CONFLICT, detail=f"Email '{email}' is already registered.")
-    user = models.User(name=data.name, email=email, password_hash=hash_password(data.password), role="staff")
+        raise HTTPException(status.HTTP_409_CONFLICT, detail=f"An account with {email} already exists. Log in instead.")
+    shop = models.Shop(name=data.shop_name.strip())
+    db.add(shop)
+    db.flush()                                  # gives the shop its id
+    user = models.User(name=data.name.strip(), email=email, password_hash=hash_password(data.password),
+                       role="admin", shop_id=shop.id)
     db.add(user)
     db.commit()
     db.refresh(user)
-    return user
+    return {"access_token": create_access_token(user), "token_type": "bearer", "user": user}
 
 
 @router.post(

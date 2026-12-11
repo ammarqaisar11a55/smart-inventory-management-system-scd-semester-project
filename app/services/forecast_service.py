@@ -95,8 +95,9 @@ def build_features(product: models.Product, sales: dict, target: date, history: 
 
 
 # ------------------------------------------------------------- public API
-def forecast_product(db: Session, product_id: int) -> dict:
-    product = db.get(models.Product, product_id)
+def forecast_product(db: Session, shop_id: int, product_id: int) -> dict:
+    product = (db.query(models.Product)
+               .filter(models.Product.id == product_id, models.Product.shop_id == shop_id).first())
     if not product:
         raise HTTPException(status.HTTP_404_NOT_FOUND, detail=f"Product {product_id} not found.")
     target, history = forecast_window()
@@ -111,13 +112,14 @@ def forecast_product(db: Session, product_id: int) -> dict:
             "history": [{"month": m, "units": sales.get((product.id, m), 0)} for m in months]}
 
 
-def reorder_suggestions(db: Session, only_needed: bool = False) -> list[dict]:
+def reorder_suggestions(db: Session, shop_id: int, only_needed: bool = False) -> list[dict]:
     """suggested_order = max(0, predicted_demand + reorder_level - current_quantity).
 
     In words: order enough to cover next month's demand AND still keep the
     safety stock (reorder level) on the shelf afterwards.
     """
-    products = db.query(models.Product).order_by(models.Product.id).all()
+    products = (db.query(models.Product).filter(models.Product.shop_id == shop_id)
+                .order_by(models.Product.id).all())
     if not products:
         return []
     target, history = forecast_window()

@@ -18,17 +18,30 @@ DROP TABLE IF EXISTS products;
 DROP TABLE IF EXISTS suppliers;
 DROP TABLE IF EXISTS categories;
 DROP TABLE IF EXISTS users;
+DROP TABLE IF EXISTS shops;
+
+-- ---------------------------------------------------------------------
+-- shops: one row per business using the system. Every inventory record
+-- belongs to a shop, so each account that signs up has its own inventory.
+-- ---------------------------------------------------------------------
+CREATE TABLE shops (
+  id         INT AUTO_INCREMENT PRIMARY KEY,
+  name       VARCHAR(150) NOT NULL,
+  created_at DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP
+) ENGINE=InnoDB;
 
 -- ---------------------------------------------------------------------
 -- users: people who log in. Passwords are stored as bcrypt hashes only.
 -- ---------------------------------------------------------------------
 CREATE TABLE users (
   id            INT AUTO_INCREMENT PRIMARY KEY,
+  shop_id       INT NOT NULL,
   name          VARCHAR(100) NOT NULL,
   email         VARCHAR(150) NOT NULL UNIQUE,
   password_hash VARCHAR(255) NOT NULL,
   role          ENUM('admin','staff') NOT NULL DEFAULT 'staff',
-  created_at    DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP
+  created_at    DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP,
+  CONSTRAINT fk_users_shop FOREIGN KEY (shop_id) REFERENCES shops(id)
 ) ENGINE=InnoDB;
 
 -- ---------------------------------------------------------------------
@@ -36,10 +49,13 @@ CREATE TABLE users (
 -- ---------------------------------------------------------------------
 CREATE TABLE categories (
   id          INT AUTO_INCREMENT PRIMARY KEY,
-  name        VARCHAR(100) NOT NULL UNIQUE,
+  shop_id     INT NOT NULL,
+  name        VARCHAR(100) NOT NULL,
   description TEXT,
   created_at  DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP,
-  updated_at  DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP
+  updated_at  DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP,
+  CONSTRAINT fk_categories_shop FOREIGN KEY (shop_id) REFERENCES shops(id),
+  CONSTRAINT uq_categories_shop_name UNIQUE (shop_id, name)      -- unique inside one shop
 ) ENGINE=InnoDB;
 
 -- ---------------------------------------------------------------------
@@ -47,13 +63,15 @@ CREATE TABLE categories (
 -- ---------------------------------------------------------------------
 CREATE TABLE suppliers (
   id             INT AUTO_INCREMENT PRIMARY KEY,
+  shop_id        INT NOT NULL,
   name           VARCHAR(150) NOT NULL,
   contact_person VARCHAR(100),
   phone          VARCHAR(30),
   email          VARCHAR(150),
   address        VARCHAR(255),
   created_at     DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP,
-  updated_at     DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP
+  updated_at     DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP,
+  CONSTRAINT fk_suppliers_shop FOREIGN KEY (shop_id) REFERENCES shops(id)
 ) ENGINE=InnoDB;
 
 -- ---------------------------------------------------------------------
@@ -61,7 +79,8 @@ CREATE TABLE suppliers (
 -- ---------------------------------------------------------------------
 CREATE TABLE products (
   id            INT AUTO_INCREMENT PRIMARY KEY,
-  sku           VARCHAR(50)  NOT NULL UNIQUE,
+  shop_id       INT NOT NULL,
+  sku           VARCHAR(50)  NOT NULL,
   name          VARCHAR(150) NOT NULL,
   category_id   INT NOT NULL,
   supplier_id   INT NOT NULL,
@@ -71,6 +90,8 @@ CREATE TABLE products (
   reorder_level INT NOT NULL DEFAULT 10,
   created_at    DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP,
   updated_at    DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP,
+  CONSTRAINT fk_products_shop     FOREIGN KEY (shop_id) REFERENCES shops(id),
+  CONSTRAINT uq_products_shop_sku UNIQUE (shop_id, sku),           -- SKU unique inside one shop
   CONSTRAINT fk_products_category FOREIGN KEY (category_id) REFERENCES categories(id),
   CONSTRAINT fk_products_supplier FOREIGN KEY (supplier_id) REFERENCES suppliers(id),
   CONSTRAINT ck_products_quantity_non_negative CHECK (quantity >= 0),

@@ -12,7 +12,8 @@ from fastapi import APIRouter, Depends, Query
 from fastapi.responses import Response
 from sqlalchemy.orm import Session
 
-from app import schemas
+from app import models, schemas
+from app.auth import get_current_user
 from app.database import get_db
 from app.services import analytics_service
 
@@ -23,38 +24,38 @@ reports_router = APIRouter(prefix="/reports", tags=["Reports"])
 @router.get("/summary", response_model=schemas.SummaryOut, summary="Dashboard KPIs",
             description="Total products, total units, total stock value (sum of quantity x cost_price), "
                         "low-stock and out-of-stock counts, and unread alerts.")
-def get_summary(db: Session = Depends(get_db)):
-    return analytics_service.summary(db)
+def get_summary(db: Session = Depends(get_db), user: models.User = Depends(get_current_user)):
+    return analytics_service.summary(db, user.shop_id)
 
 
 @router.get("/top-selling", response_model=list[schemas.TopSellingItem], summary="Top-selling products",
             description="Products ranked by units sold (OUT movements) in the last `days` days.")
 def get_top_selling(limit: int = Query(5, ge=1, le=50), days: int = Query(30, ge=1, le=365),
-                    db: Session = Depends(get_db)):
-    return analytics_service.top_selling(db, limit, days)
+                    db: Session = Depends(get_db), user: models.User = Depends(get_current_user)):
+    return analytics_service.top_selling(db, user.shop_id, limit, days)
 
 
 @router.get("/slow-moving", response_model=list[schemas.SlowMovingItem], summary="Slow-moving products",
             description="Products that sold `threshold` units or fewer in the last `days` days, "
                         "including products with no sales at all. Money tied up in these items is shown.")
 def get_slow_moving(days: int = Query(60, ge=1, le=365), threshold: int = Query(10, ge=0),
-                    db: Session = Depends(get_db)):
-    return analytics_service.slow_moving(db, days, threshold)
+                    db: Session = Depends(get_db), user: models.User = Depends(get_current_user)):
+    return analytics_service.slow_moving(db, user.shop_id, days, threshold)
 
 
 @router.get("/category-breakdown", response_model=list[schemas.CategoryBreakdownItem],
             summary="Stock value per category",
             description="Number of products, units and stock value (quantity x cost_price) per category.")
-def get_category_breakdown(db: Session = Depends(get_db)):
-    return analytics_service.category_breakdown(db)
+def get_category_breakdown(db: Session = Depends(get_db), user: models.User = Depends(get_current_user)):
+    return analytics_service.category_breakdown(db, user.shop_id)
 
 
 @router.get("/daily-sales", response_model=list[schemas.DailySalesItem], summary="Units sold per day",
             description="Units sold and revenue for each of the last `days` days (oldest first, days with no "
                         "sales included as 0). Optional `category_id` limits it to one category.")
 def get_daily_sales(days: int = Query(30, ge=1, le=365), category_id: int | None = Query(None, gt=0),
-                    db: Session = Depends(get_db)):
-    return analytics_service.daily_sales(db, days, category_id)
+                    db: Session = Depends(get_db), user: models.User = Depends(get_current_user)):
+    return analytics_service.daily_sales(db, user.shop_id, days, category_id)
 
 
 @reports_router.get("/stock", summary="Download stock report",
@@ -62,11 +63,11 @@ def get_daily_sales(days: int = Query(30, ge=1, le=365), category_id: int | None
                                 "downloadable file that opens in Excel.",
                     response_class=Response,
                     responses={200: {"content": {"text/csv": {}}, "description": "CSV file"}})
-def download_stock_report(format: Literal["csv"] = Query("csv"), db: Session = Depends(get_db)):
+def download_stock_report(format: Literal["csv"] = Query("csv"), db: Session = Depends(get_db), user: models.User = Depends(get_current_user)):
     filename = f"stock_report_{date.today().isoformat()}.csv"
     # The UTF-8 BOM (﻿) makes Excel open the file with the right encoding.
     return Response(
-        content="﻿" + analytics_service.stock_report_csv(db),
+        content="﻿" + analytics_service.stock_report_csv(db, user.shop_id),
         media_type="text/csv; charset=utf-8",
         headers={"Content-Disposition": f'attachment; filename="{filename}"'},
     )
@@ -76,5 +77,5 @@ def download_stock_report(format: Literal["csv"] = Query("csv"), db: Session = D
                     description="Units sold and revenue per product for the given month (YYYY-MM).",
                     responses={400: {"model": schemas.Message, "description": "Bad month format"}})
 def get_monthly_sales(month: str = Query(..., examples=["2026-11"], description="Month in YYYY-MM format"),
-                      db: Session = Depends(get_db)):
-    return analytics_service.monthly_sales(db, month)
+                      db: Session = Depends(get_db), user: models.User = Depends(get_current_user)):
+    return analytics_service.monthly_sales(db, user.shop_id, month)
