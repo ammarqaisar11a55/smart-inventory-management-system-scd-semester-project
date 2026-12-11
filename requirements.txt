@@ -1,0 +1,29 @@
+# --- Web API ---
+fastapi>=0.115
+uvicorn[standard]>=0.30
+python-multipart>=0.0.9        # needed for the OAuth2 login form (Swagger "Authorize")
+
+# --- Database ---
+SQLAlchemy>=2.0
+PyMySQL>=1.1
+cryptography>=42               # MySQL 8 uses caching_sha2_password, PyMySQL needs this
+
+# --- Validation & config ---
+pydantic>=2.6
+email-validator>=2.1
+python-dotenv>=1.0
+
+# --- Auth ---
+python-jose[cryptography]>=3.3
+passlib[bcrypt]>=1.7.4
+bcrypt==4.0.1                  # pinned: newer bcrypt versions break passlib 1.7.4
+
+# --- Machine learning ---
+scikit-learn>=1.4
+pandas>=2.2
+numpy>=1.26
+joblib>=1.3
+
+# --- Testing ---
+pytest>=8.0
+httpx>=0.27                    # used by FastAPI's TestClient
