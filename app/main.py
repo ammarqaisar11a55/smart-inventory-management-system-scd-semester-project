@@ -10,6 +10,7 @@ What happens here:
     4. Register all routers (auth, categories, products, ...).
     5. Turn validation errors into 400 responses with readable messages.
 """
+import os
 from contextlib import asynccontextmanager
 
 from fastapi import FastAPI, Request, status
@@ -57,9 +58,15 @@ app = FastAPI(
     lifespan=lifespan,
 )
 
+# Which websites may call this API from a browser. In production set
+# CORS_ORIGINS to the deployed frontend, e.g. https://smart-inventory.vercel.app
+CORS_ORIGINS = [origin.strip() for origin in
+                os.getenv("CORS_ORIGINS", "http://localhost:5173,http://127.0.0.1:5173").split(",")
+                if origin.strip()]
+
 app.add_middleware(
     CORSMiddleware,
-    allow_origins=["http://localhost:5173", "http://127.0.0.1:5173"],
+    allow_origins=CORS_ORIGINS,
     allow_credentials=True,
     allow_methods=["*"],
     allow_headers=["*"],

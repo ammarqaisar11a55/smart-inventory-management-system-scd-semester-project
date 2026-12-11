@@ -7,6 +7,7 @@ python-multipart>=0.0.9        # needed for the OAuth2 login form (Swagger "Auth
 SQLAlchemy>=2.0
 PyMySQL>=1.1
 cryptography>=42               # MySQL 8 uses caching_sha2_password, PyMySQL needs this
+certifi>=2024.2.2              # trusted CA bundle for TLS to cloud databases (TiDB Cloud)
 
 # --- Validation & config ---
 pydantic>=2.6

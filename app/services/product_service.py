@@ -5,7 +5,7 @@ Why: the search endpoint accepts many optional filters that can be combined
 (text, category, supplier, price range, low stock, sorting). Building the
 query step by step here keeps the router short and easy to read.
 """
-from sqlalchemy import or_
+from sqlalchemy import func, or_
 from sqlalchemy.orm import Query, Session, joinedload
 
 from app import models
@@ -38,9 +38,11 @@ def search_products(
     ).filter(models.Product.shop_id == shop_id)          # only this shop's products
 
     if q:
-        # MySQL's default collation is case-insensitive, so LIKE ignores case.
-        pattern = f"%{q.strip()}%"
-        query = query.filter(or_(models.Product.name.like(pattern), models.Product.sku.like(pattern)))
+        # Lower-case both sides so the search ignores case on any collation
+        # (TiDB, for example, defaults to the case-sensitive utf8mb4_bin).
+        pattern = f"%{q.strip().lower()}%"
+        query = query.filter(or_(func.lower(models.Product.name).like(pattern),
+                                 func.lower(models.Product.sku).like(pattern)))
     if category_id:
         query = query.filter(models.Product.category_id == category_id)
     if supplier_id:

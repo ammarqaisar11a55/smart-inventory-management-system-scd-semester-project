@@ -21,7 +21,7 @@ from sqlalchemy.orm import Session
 from app import models
 from app.database import get_db
 
-load_dotenv()
+load_dotenv(os.getenv("ENV_FILE", ".env"))
 
 JWT_SECRET = os.getenv("JWT_SECRET", "dev-only-secret-change-me")
 JWT_ALGORITHM = "HS256"

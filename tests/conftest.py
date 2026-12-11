@@ -11,7 +11,7 @@ import os
 
 from dotenv import load_dotenv
 
-load_dotenv()
+load_dotenv(os.getenv("ENV_FILE", ".env"))
 os.environ["DB_NAME"] = os.getenv("TEST_DB_NAME", "inventory_test")
 
 import pytest  # noqa: E402
@@ -20,7 +20,7 @@ from sqlalchemy import create_engine, text  # noqa: E402
 
 from app import models  # noqa: E402
 from app.auth import hash_password  # noqa: E402
-from app.database import Base, SessionLocal, build_database_url, engine  # noqa: E402
+from app.database import Base, SessionLocal, build_database_url, engine, engine_options  # noqa: E402
 from app.main import app  # noqa: E402
 
 ADMIN_EMAIL = "admin@test.com"
@@ -29,9 +29,10 @@ ADMIN_PASSWORD = "admin123"
 
 def create_test_database() -> None:
     server_url = build_database_url(db_name="").replace("/?", "?")
-    server = create_engine(server_url)
+    server = create_engine(server_url, **engine_options())
     with server.connect() as conn:
-        conn.execute(text(f"CREATE DATABASE IF NOT EXISTS `{os.environ['DB_NAME']}` CHARACTER SET utf8mb4"))
+        conn.execute(text(f"CREATE DATABASE IF NOT EXISTS `{os.environ['DB_NAME']}` "
+                          "CHARACTER SET utf8mb4 COLLATE utf8mb4_0900_ai_ci"))
     server.dispose()
 
 

@@ -121,9 +121,14 @@ def insert_movements(session, sales: pd.DataFrame) -> tuple[int, int]:
             "c": datetime.strptime(month + "-01 08:00", "%Y-%m-%d %H:%M")}
            for (pid, month), units in monthly.items() if units > 0]
 
+    # Look the user up once and send plain values, so the driver can batch the
+    # ~8,000 rows into a few multi-row INSERTs (fast even on a cloud database).
+    user_id = session.execute(text("SELECT id FROM users WHERE shop_id = :shop ORDER BY id LIMIT 1"),
+                              {"shop": DEMO_SHOP_ID}).scalar()
+    rows = [{**row, "u": user_id} for row in ins + outs]
     sql = text("INSERT INTO stock_movements (product_id, movement_type, quantity, note, user_id, created_at) "
-               "VALUES (:pid, :t, :q, :n, (SELECT id FROM users WHERE shop_id = 1 ORDER BY id LIMIT 1), :c)")
-    session.execute(sql, ins + outs)
+               "VALUES (:pid, :t, :q, :n, :u, :c)")
+    session.execute(sql, rows)
     session.commit()
     return len(outs), len(ins)
 

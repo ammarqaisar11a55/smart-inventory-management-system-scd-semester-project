@@ -5,8 +5,9 @@ __pycache__/
 *.pyc
 .pytest_cache/
 
-# Secrets / local config
+# Secrets / local config (any *.env file, e.g. tidb.env; .env.example stays tracked)
 .env
+*.env
 frontend/.env
 
 # Node / build output
