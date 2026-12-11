@@ -32,6 +32,7 @@ const PROBLEMS = [
 ];
 
 const STEPS = [
+  { title: 'Create your shop', text: 'Sign up with your name and shop name. Your inventory is private to your account.' },
   { title: 'Add your products', text: 'Categories, suppliers, cost and sale price, and a reorder level for each item.' },
   { title: 'Sell and receive', text: 'Ring up sales at the counter and record deliveries. Every change is logged.' },
   { title: 'Get warned', text: 'A product at or below its reorder level raises an alert on the dashboard.' },
@@ -56,12 +57,13 @@ export default function Landing() {
   const [low, setLow] = useState([]);
   const [moves, setMoves] = useState([]);
 
-  // Live figures from the demo shop (public read endpoints); the page still works without them.
+  // Live figures from the demo shop (the one public, read-only endpoint); the page still works without them.
   useEffect(() => {
-    client.get('/analytics/summary').then((res) => setSummary(res.data)).catch(() => {});
-    client.get('/products/search', { params: { low_stock: true, sort_by: 'quantity', order: 'asc', limit: 3 } })
-      .then((res) => setLow(res.data.items)).catch(() => {});
-    client.get('/stock/movements', { params: { limit: 3 } }).then((res) => setMoves(res.data)).catch(() => {});
+    client.get('/public/demo-overview').then(({ data }) => {
+      setSummary(data.summary);
+      setLow(data.low_stock);
+      setMoves(data.recent_movements);
+    }).catch(() => {});
   }, []);
   const lowest = low[0];
 
@@ -86,7 +88,8 @@ export default function Landing() {
               aria-label={theme === 'dark' ? 'Switch to light theme' : 'Switch to dark theme'}>
               {theme === 'dark' ? <Sun size={18} aria-hidden="true" /> : <Moon size={18} aria-hidden="true" />}
             </button>
-            <Link className="btn btn-primary" to="/login">Log in</Link>
+            <Link className="btn btn-ghost lp-login-link" to="/login">Log in</Link>
+            <Link className="btn btn-primary" to="/signup">Sign up</Link>
           </div>
         </div>
       </header>
@@ -101,12 +104,12 @@ export default function Landing() {
               the moment stock runs low, and forecasts next month&apos;s demand so you order the right amount.
             </p>
             <div className="row lp-cta">
-              <Link className="btn btn-primary btn-lg" to="/login">
-                Log in to your shop<ArrowRight size={18} aria-hidden="true" />
+              <Link className="btn btn-primary btn-lg" to="/signup">
+                Create your shop<ArrowRight size={18} aria-hidden="true" />
               </Link>
-              <a className="btn btn-secondary btn-lg" href="#how">See how it works</a>
+              <Link className="btn btn-secondary btn-lg" to="/login">Try the demo shop</Link>
             </div>
-            <p className="lp-fine">Demo account: admin@inventory.com, password admin123</p>
+            <p className="lp-fine">Each account gets its own private inventory. Demo login: admin@inventory.com / admin123</p>
           </div>
 
           <div className="lp-hero-visual">
@@ -250,11 +253,12 @@ export default function Landing() {
         <section className="lp-section lp-wrap" aria-labelledby="lp-close-title">
           <div className="lp-close">
             <div>
-              <h2 id="lp-close-title" className="lp-h2">Open your shop&apos;s dashboard.</h2>
-              <p className="muted">Log in with the demo account to try the point of sale, alerts and forecast on real data.</p>
+              <h2 id="lp-close-title" className="lp-h2">Set up your shop today.</h2>
+              <p className="muted">Create an account for your own inventory, or log in to the demo shop to try everything on real data.</p>
             </div>
             <div className="row">
-              <Link className="btn btn-primary btn-lg" to="/login">Log in<ArrowRight size={18} aria-hidden="true" /></Link>
+              <Link className="btn btn-primary btn-lg" to="/signup">Create your shop<ArrowRight size={18} aria-hidden="true" /></Link>
+              <Link className="btn btn-secondary btn-lg" to="/login">Log in</Link>
               <a className="btn btn-ghost btn-lg" href={`${API_URL}/docs`}>Read the API docs</a>
             </div>
           </div>

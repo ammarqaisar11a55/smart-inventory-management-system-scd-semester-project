@@ -83,7 +83,7 @@ export default function Sidebar({ open, onClose }) {
           <span className="avatar" aria-hidden="true">{initials(user?.name)}</span>
           <span className="user-meta">
             <span className="user-name">{user?.name}</span>
-            <span className="user-role">{user?.role === 'admin' ? 'Administrator' : 'Staff'}</span>
+            <span className="user-role">{user?.shop_name || (user?.role === 'admin' ? 'Owner' : 'Staff')}</span>
           </span>
           <button type="button" className="btn btn-ghost btn-sm btn-icon" onClick={toggle}
             aria-label={theme === 'dark' ? 'Switch to light theme' : 'Switch to dark theme'}

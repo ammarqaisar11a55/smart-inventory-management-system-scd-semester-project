@@ -17,7 +17,9 @@ Assignment 4: *Database Operations, Service Implementation & API Development*.
 
 ## Features
 
-- **CRUD** for products, categories and suppliers (201 / 400 / 404 / 409 status codes, JWT on every write).
+- **Anyone can sign up.** Each account creates its own **shop** with a private inventory; every endpoint only ever returns the logged-in shop's data. A demo shop with a year of history is included.
+- **Point of sale**: sell a whole cart in one transaction (nothing is sold if any line is short), cash with change or card, printable receipt.
+- **CRUD** for products, categories and suppliers (201 / 400 / 404 / 409 status codes, JWT on every endpoint).
 - **Stock in / stock out** with a full movement history. A stock-out larger than the available quantity is rejected.
 - **Search and filter**: text (name or SKU), category, supplier, price range, low stock only, sorting.
 - **Low-stock alerts**: created automatically when a product reaches its reorder level (no duplicates), closed automatically after a delivery, and shown with a badge on the dashboard.
@@ -132,11 +134,14 @@ npm run dev
 - React app: <http://localhost:5173>
 - Swagger UI: <http://127.0.0.1:8000/docs>
 
-### 10. Log in
+### 10. Log in or sign up
 
-`admin@inventory.com` / `admin123`
+- Demo shop: `admin@inventory.com` / `admin123` (or click **Use the demo account** on the login page).
+- Your own shop: click **Sign up** on the landing page. You start with an empty inventory and a getting-started checklist.
 
-In Swagger, click **Authorize**, type the same email in *username* and the password, and every protected endpoint works.
+In Swagger, click **Authorize**, type the email in *username* and the password, and every endpoint works for that account's shop.
+
+> **Upgrading a database created before sign-up existed?** Run `sql/migrate_to_shops.sql` once. It keeps all your data and moves it into the demo shop. A fresh install does not need it.
 
 ---
 
@@ -148,7 +153,7 @@ The tests use a **separate database** (`TEST_DB_NAME`, default `inventory_test`)
 python -m pytest -v
 ```
 
-15 tests cover product CRUD, status codes (400 / 401 / 404 / 409), the category delete rule, combined search filters, stock-out validation, alert creation and de-duplication, and the analytics totals.
+25 tests cover product CRUD, status codes (400 / 401 / 404 / 409), the category delete rule, combined search filters, stock-out validation, alert creation and de-duplication, the analytics totals, point-of-sale checkout (all-or-nothing), and **shop isolation** (a second shop created through sign-up cannot read or change the first shop's data).
 
 ## Postman
 

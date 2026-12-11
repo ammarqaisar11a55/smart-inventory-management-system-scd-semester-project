@@ -12,7 +12,7 @@
  * Data: /analytics/summary, /analytics/category-breakdown, /analytics/daily-sales,
  * /stock/movements, /alerts, /ml/reorder-suggestions, /reports/monthly-sales.
  */
-import { CircleX, Package, Plus, ScanBarcode, TriangleAlert, Warehouse } from 'lucide-react';
+import { Check, CircleX, Package, Plus, ScanBarcode, TriangleAlert, Warehouse } from 'lucide-react';
 import { useEffect, useMemo, useState } from 'react';
 import { Link } from 'react-router-dom';
 
@@ -47,6 +47,41 @@ function monthFacts() {
     name: now.toLocaleDateString('en-PK', { month: 'long' }),
     daysLeft: monthEnd - now.getDate(),
   };
+}
+
+/** First-run checklist shown while a new shop has no products yet. */
+function GettingStarted({ summary, shopName }) {
+  const steps = [
+    { done: summary.total_categories > 0, title: 'Add a category', text: 'For example Grocery or Beverages.', to: '/categories' },
+    { done: summary.total_suppliers > 0, title: 'Add a supplier', text: 'Who you buy from, with a phone number.', to: '/suppliers' },
+    { done: summary.total_products > 0, title: 'Add your first product', text: 'SKU, prices, quantity and reorder level.', to: '/products' },
+    { done: false, title: 'Make your first sale', text: 'Ring it up at the point of sale.', to: '/pos' },
+  ];
+  const next = steps.findIndex((s) => !s.done);
+  return (
+    <section className="card onboarding" aria-labelledby="start-title">
+      <div>
+        <h2 id="start-title">Set up {shopName || 'your shop'}</h2>
+        <p className="card-note">Your shop is empty. These four steps take a few minutes.</p>
+      </div>
+      <ol className="onboarding-steps">
+        {steps.map((step, i) => (
+          <li key={step.title} data-done={step.done || undefined} data-next={i === next || undefined}>
+            <span className="onboarding-mark" aria-hidden="true">{step.done ? <Check size={14} /> : i + 1}</span>
+            <span className="onboarding-text">
+              <strong>{step.title}</strong>
+              <span className="small muted">{step.done ? 'Done' : step.text}</span>
+            </span>
+            {!step.done && (
+              <Link className={i === next ? 'btn btn-primary btn-sm' : 'btn btn-secondary btn-sm'} to={step.to}>
+                {i === next ? 'Start' : 'Open'}<span className="visually-hidden">: {step.title}</span>
+              </Link>
+            )}
+          </li>
+        ))}
+      </ol>
+    </section>
+  );
 }
 
 export default function Dashboard() {
@@ -122,6 +157,7 @@ export default function Dashboard() {
       </div>
 
       {summary.error && <div className="card"><ErrorState message={summary.error} onRetry={summary.reload} /></div>}
+      {!s && !summary.error && <div className="card"><LoadingRows rows={5} /></div>}
       {s && (
         <div className="stat-strip" role="group" aria-label="Inventory summary">
           <KpiCard label="Products" value={formatNumber(s.total_products)} icon={Package} />
@@ -132,10 +168,13 @@ export default function Dashboard() {
         </div>
       )}
 
+      {s && s.total_products === 0 && <GettingStarted summary={s} shopName={user?.shop_name} />}
+
+      {s && s.total_products > 0 && (
       <div className="dash-grid">
         <div className="dash-col">
-          {(!s || !daily.data) && !summary.error && <div className="card"><LoadingRows rows={5} /></div>}
-          {s && daily.data && (
+          {!daily.data && <div className="card"><LoadingRows rows={5} /></div>}
+          {daily.data && (
             <StockValueCard categories={categories} selectedId={categoryId} onSelect={setCategoryId}
               totalValue={s.total_stock_value} days={daily.data} />
           )}
@@ -153,6 +192,7 @@ export default function Dashboard() {
           <AlertsCard alerts={alerts} productsById={productsById} states={alertStates} onRead={markRead} />
         </div>
       </div>
+      )}
     </>
   );
 }

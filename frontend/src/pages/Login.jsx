@@ -1,16 +1,22 @@
 /*
- * pages/Login.jsx - Login form. On success the JWT is saved by AuthContext
- * and the user is sent to the page they originally asked for (or the dashboard).
+ * pages/Login.jsx - Log in to your shop.
+ * On success the JWT is saved by AuthContext and the user goes to the page
+ * they originally asked for (or the dashboard). "Use the demo account" fills
+ * in the demo shop's credentials for evaluators.
  */
-import { Bell, Boxes, ChartColumn, LineChart, LogIn } from 'lucide-react';
+import { LogIn, Sparkles } from 'lucide-react';
 import { useState } from 'react';
 import { Link, Navigate, useLocation, useNavigate } from 'react-router-dom';
 
 import { errorMessage } from '../api/client.js';
+import AuthLayout from '../components/AuthLayout.jsx';
 import Button from '../components/Button.jsx';
 import Field from '../components/Field.jsx';
+import PasswordField from '../components/PasswordField.jsx';
 import { useAuth } from '../context/AuthContext.jsx';
 import usePageTitle from '../hooks/usePageTitle.js';
+
+const DEMO = { email: 'admin@inventory.com', password: 'admin123' };
 
 export default function Login() {
   usePageTitle('Log in');
@@ -27,6 +33,7 @@ export default function Login() {
   async function handleSubmit(event) {
     event.preventDefault();
     setError('');
+    if (!email.trim() || !password) { setError('Enter your email and password.'); return; }
     setSubmitting(true);
     try {
       await login(email.trim(), password);
@@ -38,39 +45,32 @@ export default function Login() {
     }
   }
 
+  function fillDemo() {
+    setEmail(DEMO.email);
+    setPassword(DEMO.password);
+    setError('');
+  }
+
   return (
-    <div className="login-page">
-      <aside className="login-aside">
-        <Link to="/welcome" className="brand lp-brand" aria-label="Smart Inventory home">
-          <span className="brand-mark"><Boxes size={16} aria-hidden="true" /></span>
-          <span className="brand-name">Smart Inventory</span>
-        </Link>
-        <p className="statement">Know what to reorder before the shelf is empty.</p>
-        <ul>
-          <li><span className="tile"><Bell size={16} aria-hidden="true" /></span>Low-stock alerts the moment a product runs short</li>
-          <li><span className="tile"><ChartColumn size={16} aria-hidden="true" /></span>Stock value, best sellers and slow movers at a glance</li>
-          <li><span className="tile"><LineChart size={16} aria-hidden="true" /></span>Next month&apos;s demand forecast for every product</li>
-        </ul>
-      </aside>
-      <main className="login-main">
-        <form className="login-form" onSubmit={handleSubmit} noValidate>
-          <div>
-            <h1>Log in</h1>
-            <p className="muted">Use your staff account to manage stock.</p>
-          </div>
-          {error && <div className="form-error" role="alert">{error}</div>}
-          <Field label="Email" type="email" name="email" autoComplete="username" required
-            value={email} onChange={(e) => setEmail(e.target.value)} />
-          <Field label="Password" type="password" name="password" autoComplete="current-password" required
-            value={password} onChange={(e) => setPassword(e.target.value)} />
-          <Button type="submit" loading={submitting} disabled={!email || !password}>
-            <LogIn size={18} aria-hidden="true" />
-            Log in
-          </Button>
-          <p className="login-hint">Demo account: admin@inventory.com with password admin123</p>
-          <Link to="/welcome" className="small">Back to the home page</Link>
-        </form>
-      </main>
-    </div>
+    <AuthLayout
+      title="Welcome back"
+      subtitle="Log in to manage your shop's stock, sales and orders."
+      footer={<>New to Smart Inventory? <Link to="/signup">Create your shop</Link></>}
+    >
+      <form className="auth-form" onSubmit={handleSubmit} noValidate>
+        {error && <div className="form-error" role="alert">{error}</div>}
+        <Field label="Email" type="email" name="email" autoComplete="username" inputMode="email"
+          value={email} onChange={(e) => setEmail(e.target.value)} />
+        <PasswordField autoComplete="current-password" value={password} onChange={(e) => setPassword(e.target.value)} />
+        <Button type="submit" className="auth-submit" loading={submitting}>
+          <LogIn size={18} aria-hidden="true" />Log in
+        </Button>
+        <div className="auth-divider"><span>or</span></div>
+        <Button variant="secondary" className="auth-submit" onClick={fillDemo}>
+          <Sparkles size={16} aria-hidden="true" />Use the demo account
+        </Button>
+        <p className="field-hint auth-note">The demo shop has 25 products and a year of sales history.</p>
+      </form>
+    </AuthLayout>
   );
 }

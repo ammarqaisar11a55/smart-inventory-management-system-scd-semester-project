@@ -14,6 +14,7 @@ import Login from './pages/Login.jsx';
 import POS from './pages/POS.jsx';
 import Products from './pages/Products.jsx';
 import Reports from './pages/Reports.jsx';
+import Signup from './pages/Signup.jsx';
 import Stock from './pages/Stock.jsx';
 import Suppliers from './pages/Suppliers.jsx';
 
@@ -34,6 +35,7 @@ export default function App() {
     <Routes>
       <Route path="/welcome" element={<Landing />} />
       <Route path="/login" element={<Login />} />
+      <Route path="/signup" element={<Signup />} />
       <Route element={<ProtectedRoute><Layout /></ProtectedRoute>}>
         <Route path="/pos" element={<POS />} />
         <Route path="/" element={<Dashboard />} />
