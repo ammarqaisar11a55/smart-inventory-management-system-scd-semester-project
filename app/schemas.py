@@ -150,6 +150,42 @@ class StockMovementOut(ORMModel):
     created_at: datetime
 
 
+# ---------------------------------------------------------------- Point of sale
+class CartItem(BaseModel):
+    product_id: int = Field(gt=0, examples=[6])
+    quantity: int = Field(gt=0, examples=[2])
+
+
+class CheckoutRequest(BaseModel):
+    items: list[CartItem] = Field(min_length=1, description="One line per product in the cart")
+    payment_method: Literal["cash", "card"] = "cash"
+    amount_tendered: float | None = Field(default=None, ge=0, description="Cash given by the customer")
+    note: str | None = Field(default=None, max_length=120, examples=["Walk-in customer"])
+
+
+class ReceiptLine(BaseModel):
+    product_id: int
+    sku: str
+    name: str
+    quantity: int
+    unit_price: float
+    line_total: float
+    remaining_stock: int
+
+
+class CheckoutResult(BaseModel):
+    receipt_no: str
+    created_at: datetime
+    cashier: str
+    items: list[ReceiptLine]
+    total_units: int
+    total: float
+    payment_method: Literal["cash", "card"]
+    amount_tendered: float | None = None
+    change: float | None = None
+    low_stock_alerts: list[str] = Field(default=[], description="Products that dropped to or below their reorder level")
+
+
 class StockChangeResult(BaseModel):
     movement: StockMovementOut
     product: ProductOut

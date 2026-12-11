@@ -12,7 +12,7 @@
  * Data: /analytics/summary, /analytics/category-breakdown, /analytics/daily-sales,
  * /stock/movements, /alerts, /ml/reorder-suggestions, /reports/monthly-sales.
  */
-import { CircleX, Package, Plus, TriangleAlert, Warehouse } from 'lucide-react';
+import { CircleX, Package, Plus, ScanBarcode, TriangleAlert, Warehouse } from 'lucide-react';
 import { useEffect, useMemo, useState } from 'react';
 import { Link } from 'react-router-dom';
 
@@ -115,7 +115,10 @@ export default function Dashboard() {
             ) : ' Loading this month’s sales.'}
           </p>
         </div>
-        <Link className="btn btn-primary" to="/stock"><Plus size={16} aria-hidden="true" />Record stock movement</Link>
+        <div className="row" style={{ gap: 'var(--space-2)' }}>
+          <Link className="btn btn-secondary" to="/stock"><Plus size={16} aria-hidden="true" />Record stock movement</Link>
+          <Link className="btn btn-primary" to="/pos"><ScanBarcode size={16} aria-hidden="true" />New sale</Link>
+        </div>
       </div>
 
       {summary.error && <div className="card"><ErrorState message={summary.error} onRetry={summary.reload} /></div>}

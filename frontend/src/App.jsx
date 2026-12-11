@@ -10,6 +10,7 @@ import { useAuth } from './context/AuthContext.jsx';
 import Categories from './pages/Categories.jsx';
 import Dashboard from './pages/Dashboard.jsx';
 import Login from './pages/Login.jsx';
+import POS from './pages/POS.jsx';
 import Products from './pages/Products.jsx';
 import Reports from './pages/Reports.jsx';
 import Stock from './pages/Stock.jsx';
@@ -30,6 +31,7 @@ export default function App() {
     <Routes>
       <Route path="/login" element={<Login />} />
       <Route element={<ProtectedRoute><Layout /></ProtectedRoute>}>
+        <Route path="/pos" element={<POS />} />
         <Route path="/" element={<Dashboard />} />
         <Route path="/products" element={<Products />} />
         <Route path="/categories" element={<Categories />} />

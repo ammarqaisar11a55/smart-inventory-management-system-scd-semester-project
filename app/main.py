@@ -17,7 +17,7 @@ from fastapi.exceptions import RequestValidationError
 from fastapi.middleware.cors import CORSMiddleware
 from fastapi.responses import JSONResponse
 
-from app.routers import alerts, analytics, auth, categories, ml, products, stock, suppliers
+from app.routers import alerts, analytics, auth, categories, ml, pos, products, stock, suppliers
 from app.services import forecast_service
 
 TAGS = [
@@ -25,6 +25,7 @@ TAGS = [
     {"name": "Categories", "description": "CRUD for product categories."},
     {"name": "Suppliers", "description": "CRUD for suppliers."},
     {"name": "Products", "description": "CRUD for products plus combined search and filters."},
+    {"name": "POS", "description": "Point of sale: sell a whole cart in one transaction and get a receipt."},
     {"name": "Stock", "description": "Stock in / stock out and movement history."},
     {"name": "Alerts", "description": "Low-stock notifications."},
     {"name": "Analytics", "description": "KPIs, top sellers, slow movers and category breakdown."},
@@ -76,7 +77,7 @@ async def validation_error_handler(_request: Request, exc: RequestValidationErro
                         content={"detail": f"Validation error - {summary}", "errors": errors})
 
 
-for router in (auth.router, categories.router, suppliers.router, products.router, stock.router,
+for router in (auth.router, categories.router, suppliers.router, products.router, pos.router, stock.router,
                alerts.router, analytics.router, analytics.reports_router, ml.router):
     app.include_router(router)
 

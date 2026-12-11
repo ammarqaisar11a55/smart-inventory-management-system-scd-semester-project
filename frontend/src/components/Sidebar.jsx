@@ -8,7 +8,7 @@
  * - The user card at the bottom holds the theme switch and Log out.
  */
 import {
-  ArrowLeftRight, Boxes, ChartColumn, LayoutDashboard, LogOut, Moon, Package, Sun, Tags, Truck,
+  ArrowLeftRight, Boxes, ChartColumn, LayoutDashboard, LogOut, Moon, Package, ScanBarcode, Sun, Tags, Truck,
 } from 'lucide-react';
 import { motion, useReducedMotion } from 'motion/react';
 import { useEffect } from 'react';
@@ -20,6 +20,7 @@ import useUnreadAlerts from '../hooks/useUnreadAlerts.js';
 import { initials } from '../utils/categoryStyle.js';
 
 export const NAV_ITEMS = [
+  { to: '/pos', label: 'Point of sale', icon: ScanBarcode },
   { to: '/', label: 'Dashboard', icon: LayoutDashboard, end: true },
   { to: '/products', label: 'Products', icon: Package },
   { to: '/categories', label: 'Categories', icon: Tags },
