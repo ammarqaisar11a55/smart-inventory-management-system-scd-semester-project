@@ -615,12 +615,16 @@ table.data .actions { display: flex; justify-content: flex-end; gap: var(--space
 
 .auth-aside { display: none; }
 @media (min-width: 64em) {
-  .auth { grid-template-columns: minmax(0, 5fr) minmax(0, 6fr); }
-  .auth-main { align-items: center; padding: var(--space-12) var(--space-10); }
+  /* Desktop: the split is exactly one window tall, so nothing scrolls the
+     page. The picture panel is cropped at the bottom; the form column only
+     scrolls on its own if the window is too short to show the whole form. */
+  .auth { grid-template-columns: minmax(0, 5fr) minmax(0, 6fr); height: 100vh; height: 100dvh; overflow: hidden; }
+  .auth-main { align-items: safe center; height: 100%; overflow-y: auto; padding: var(--space-8) var(--space-10); }
+  .auth-column { gap: var(--space-6); }
   .auth-heading h1 { font-size: var(--text-5xl); }
   .auth-aside {
     display: flex; flex-direction: column; justify-content: space-between; gap: var(--space-10);
-    padding: var(--space-16) 0 var(--space-12) var(--space-16); overflow: hidden;
+    height: 100%; padding: var(--space-12) 0 0 var(--space-16); overflow: hidden;
     background: var(--color-surface-sunken); border-left: 1px solid var(--color-border-default);
   }
   .auth-aside-copy { padding-right: var(--space-16); }
@@ -628,8 +632,19 @@ table.data .actions { display: flex; justify-content: flex-end; gap: var(--space
   .auth-promises { list-style: none; margin: var(--space-8) 0 0; padding: 0; display: flex; flex-direction: column; gap: var(--space-4); color: var(--color-text-secondary); }
   .auth-promises li { display: flex; align-items: center; gap: var(--space-3); }
   .auth-promise-icon { display: grid; place-items: center; width: var(--space-8); height: var(--space-8); border-radius: var(--radius-full); border: 1px solid var(--color-border-default); background: var(--color-surface-card); color: var(--color-text-primary); flex: none; }
-  .auth-shot { margin-right: calc(var(--space-16) * -2); }
+  .auth-shot { flex: 1; min-height: 0; overflow: hidden; margin-right: calc(var(--space-16) * -2); }
   .auth-shot img { display: block; width: 100%; height: auto; border-radius: var(--radius-card) 0 0 var(--radius-card); border: 1px solid var(--color-border-default); box-shadow: var(--shadow-xl); }
+}
+/* Shorter desktop windows (most laptops): tighter rhythm so the whole form fits without scrolling. */
+@media (min-width: 64em) and (max-height: 52em) {
+  .auth-main { padding: var(--space-5) var(--space-10); }
+  .auth-column { gap: var(--space-5); }
+  .auth-heading h1 { font-size: var(--text-4xl); }
+  .auth-heading p { margin-top: var(--space-2); }
+  .auth-form { gap: var(--space-3); }
+  .auth-submit { min-height: var(--size-control-md); }
+  .auth-footer { padding-top: var(--space-4); }
+  .auth-aside { padding-top: var(--space-10); }
 }
 
 /* ------------------------------------------------------------------ misc layout */
